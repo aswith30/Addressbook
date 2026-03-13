@@ -1,0 +1,44 @@
+name: C++ Qt Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Install Qt and dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y qtbase5-dev qt5-qmake qtbase5-dev-tools build-essential libqt5sql5-sqlite
+
+    - name: Configure CMake / QMake
+      run: |
+        mkdir build
+        cd build
+        qmake ../addressbook.pro
+
+    - name: Build
+      run: |
+        cd build
+        make -j$(nproc)
+
+    - name: Build Tests
+      run: |
+        mkdir test-build
+        cd test-build
+        qmake ../tests/tests.pro
+        make -j$(nproc)
+
+    - name: Run Tests
+      # If display is needed for QtTest, we can use xvfb-run
+      run: |
+        sudo apt-get install -y xvfb
+        cd test-build
+        xvfb-run -a ./tst_database_manager
